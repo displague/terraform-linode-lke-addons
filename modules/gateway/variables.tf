@@ -137,6 +137,20 @@ variable "proxy_protocol" {
   }
 }
 
+variable "tls_ecdh_curves" {
+  type        = list(string)
+  default     = ["X25519MLKEM768", "X25519", "P-256"]
+  description = <<-EOS
+    TLS key-exchange groups Envoy offers on the HTTPS listeners, in order of
+    preference. The default puts the hybrid post-quantum X25519MLKEM768
+    (RFC 10024) first, so clients that support it (current Chrome, Firefox,
+    Safari, Go 1.24+, OpenSSL 3.5+) get a key exchange that recorded traffic
+    can't be decrypted from later, and keeps X25519 and P-256 for everyone
+    else. Envoy before 1.40 (Envoy Gateway v1.9.x ships 1.39) defaults to
+    `X25519:P-256` only. An empty list leaves Envoy's own default.
+  EOS
+}
+
 variable "access_log_strip_query" {
   type        = bool
   default     = true
