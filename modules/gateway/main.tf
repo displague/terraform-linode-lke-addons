@@ -173,21 +173,31 @@ resource "kubectl_manifest" "envoyproxy" {
 # NodeBalancer carry it, in-cluster hairpinned ones don't. Applied before the
 # NB starts sending headers ("accept" first, then "on").
 resource "kubectl_manifest" "client_traffic_policy" {
-  count             = var.proxy_protocol == "off" ? 0 : 1
+  # One ClientTrafficPolicy per Gateway (Envoy Gateway applies only one to a
+  # given target), so PROXY protocol and TLS settings share it. The name is
+  # kept from when it only carried PROXY protocol, so an upgrade edits the
+  # existing object instead of replacing it.
+  count             = (var.proxy_protocol == "off" && length(var.tls_ecdh_curves) == 0) ? 0 : 1
   depends_on        = [kubectl_manifest.gateway]
   server_side_apply = true
   yaml_body = yamlencode({
     apiVersion = "gateway.envoyproxy.io/v1alpha1"
     kind       = "ClientTrafficPolicy"
     metadata   = { name = "${var.gateway_name}-proxy-protocol", namespace = local.gw_ns }
-    spec = {
-      targetRefs = [{
-        group = "gateway.networking.k8s.io"
-        kind  = "Gateway"
-        name  = var.gateway_name
-      }]
-      proxyProtocol = { optional = true }
-    }
+    # Each optional block is a zero- or one-element list, so the objects
+    # never meet in a conditional (Terraform can't unify objects with
+    # different attributes).
+    spec = merge(concat(
+      [{
+        targetRefs = [{
+          group = "gateway.networking.k8s.io"
+          kind  = "Gateway"
+          name  = var.gateway_name
+        }]
+      }],
+      [for _ in [1] : { proxyProtocol = { optional = true } } if var.proxy_protocol != "off"],
+      [for _ in [1] : { tls = { ecdhCurves = var.tls_ecdh_curves } } if length(var.tls_ecdh_curves) > 0],
+    )...)
   })
 }
 

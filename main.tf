@@ -95,12 +95,13 @@ module "cert_manager" {
 
 # Single Gateway API entrypoint (one NodeBalancer). See modules/gateway.
 module "gateway" {
-  count          = var.gateway_enabled ? 1 : 0
-  depends_on     = [module.lke]
-  source         = "./modules/gateway"
-  ipv6_ingress   = var.gateway_ipv6_ingress
-  example_host   = var.example_host
-  proxy_protocol = var.gateway_proxy_protocol
+  count           = var.gateway_enabled ? 1 : 0
+  depends_on      = [module.lke]
+  source          = "./modules/gateway"
+  ipv6_ingress    = var.gateway_ipv6_ingress
+  example_host    = var.example_host
+  proxy_protocol  = var.gateway_proxy_protocol
+  tls_ecdh_curves = var.gateway_tls_ecdh_curves
 
   http_routes = concat(
     var.example_host != "" ? [{ hostname = var.example_host, namespace = "gateway", service = "example", port = 80 }] : [],
