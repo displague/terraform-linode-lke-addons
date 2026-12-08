@@ -241,6 +241,12 @@ variable "gateway_proxy_protocol" {
   }
 }
 
+variable "gateway_tls_ecdh_curves" {
+  type        = list(string)
+  default     = ["X25519MLKEM768", "X25519", "P-256"]
+  description = "TLS key-exchange groups the Gateway offers on its HTTPS listeners, most preferred first. The default adds hybrid post-quantum X25519MLKEM768 ahead of X25519 and P-256; an empty list leaves Envoy's default (`X25519:P-256` before Envoy 1.40). See modules/gateway."
+}
+
 variable "mc_router_autoscale" {
   type        = bool
   default     = false
