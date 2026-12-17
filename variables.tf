@@ -15,6 +15,12 @@ variable "example_host" {
   description = "If set, an ingress will be created with this hostname used. The domain should be one managed by your Linode account."
 }
 
+variable "region" {
+  type        = string
+  description = "Linode region for the LKE cluster. Changing it on an existing cluster forces a replacement."
+  default     = "us-central"
+}
+
 variable "k8s_version" {
   type        = string
   description = "LKE K8s Version. Keep within Linode's currently-supported window (`linode-cli lke versions-list`)."
