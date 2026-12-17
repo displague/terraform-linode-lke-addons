@@ -1,7 +1,7 @@
 resource "linode_lke_cluster" "lke" {
   label       = "lke.tf"
   k8s_version = var.k8s_version
-  region      = "us-central"
+  region      = var.region
   tags        = ["lke", "terraform"]
 
   # stack_type is set at cluster creation. Verified against the live API:

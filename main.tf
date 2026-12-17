@@ -28,6 +28,7 @@ module "lke" {
   source      = "./modules/kube"
   lke_config  = coalesce(var.kubeconfig_path, "${path.module}/kube.config")
   k8s_version = var.k8s_version
+  region      = var.region
 
   control_plane_acl = var.lke_acl_enabled ? {
     enabled = true

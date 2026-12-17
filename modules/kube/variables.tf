@@ -1,6 +1,11 @@
 variable "lke_config" {
   type = string
 }
+variable "region" {
+  type        = string
+  description = "Linode region for the LKE cluster. Changing it on an existing cluster forces a replacement."
+  default     = "us-central"
+}
 variable "k8s_version" {
   type    = string
   default = "1.36"
