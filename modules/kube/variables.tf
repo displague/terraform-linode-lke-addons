@@ -8,7 +8,7 @@ variable "region" {
 }
 variable "k8s_version" {
   type    = string
-  default = "1.36"
+  default = "1.37"
 }
 variable "min_count" {
   type    = number

@@ -24,7 +24,7 @@ variable "region" {
 variable "k8s_version" {
   type        = string
   description = "LKE K8s Version. Keep within Linode's currently-supported window (`linode-cli lke versions-list`)."
-  default     = "1.36"
+  default     = "1.37"
 }
 
 variable "cloud_firewall_enabled" {
